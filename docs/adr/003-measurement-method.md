@@ -35,7 +35,22 @@ Each figure is the median of 3 runs. The raw runs are kept in `measurements/resu
 
 ## Result
 
-Filled in after the run. See `measurements/results.json` and the README.
+Run on 2026-12-17: headless Chromium 158 in a 4-CPU Xeon container with no GPU, median of 3 runs, raw runs in `measurements/results.json`. The pass marks above were not changed after seeing these numbers.
+
+| Check | Mark | Virtualized | Naive | Verdict |
+|---|---|---|---|---|
+| Rows in the DOM (50,000 results) | under 100 | 30 | 50,000 | **Pass** |
+| Search, worst of 5 keystrokes | under 200 ms | 247.1 ms | 11,531.5 ms | **Miss** |
+| Sort Title | under 300 ms | 510.2 ms | 20,893.3 ms | **Miss** |
+| Sort Buyer | under 300 ms | 415.0 ms | 28,833.9 ms | **Miss** |
+| Sort Value | under 300 ms | 64.7 ms | 12,565.4 ms | Pass |
+| Sort Deadline | under 300 ms | 126.7 ms | 10,933.3 ms | Pass |
+| Scroll, 95th percentile frame | at most 20 ms | 16.8 ms | 316.7 ms | **Pass** |
+| Scroll, frames over 33.3 ms | at most 1% | 0.3% | 100% | **Pass** |
+
+Recorded only: DOM nodes 979 vs 400,529; first render 711 ms vs 10,089 ms; median search keystroke 89.8 ms virtualized.
+
+Two marks are missed on the virtualized page: the first search keystroke (`d`, which still leaves 48,890 rows) and sorting the two text columns, which use the Polish collator. Virtualization fixed what it was meant to fix (the DOM and scrolling); the remaining time is spent in JavaScript, not in the DOM. The search keystrokes after the first were all under 130 ms. Why the first keystroke and the text sorts are slow has not been investigated yet, so no cause is claimed here.
 
 ## Alternatives considered
 
