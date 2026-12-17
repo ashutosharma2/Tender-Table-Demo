@@ -16,11 +16,13 @@ export function Explorer({ tenders }: { tenders: Tender[] }) {
     () => [...new Set(tenders.map((t) => t.province).filter((p): p is string => p !== null))].sort((a, b) => a.localeCompare(b, 'pl')),
     [tenders],
   )
+  // Every deadline is in the past, so "open" needs a date. It starts at the newest publication date.
+  const asOfDefault = useMemo(() => tenders.reduce((max, t) => (t.published > max ? t.published : max), ''), [tenders])
   const visible = useMemo(() => filterTenders(tenders, index, deferred), [tenders, index, deferred])
 
   return (
     <>
-      <Filters value={filters} provinces={provinces} onChange={setFilters} />
+      <Filters value={filters} provinces={provinces} asOfDefault={asOfDefault} onChange={setFilters} />
       <MonthlyCharts tenders={visible} />
       <VirtualTable tenders={visible} total={tenders.length} />
     </>
