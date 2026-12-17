@@ -1,6 +1,6 @@
-import { flexRender, getCoreRowModel, useReactTable } from '@tanstack/react-table'
+import { flexRender, getCoreRowModel, getSortedRowModel, useReactTable, type SortingState } from '@tanstack/react-table'
 import { useVirtualizer } from '@tanstack/react-virtual'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { Tender } from '../data/types.ts'
 import { columns } from './columns.ts'
 
@@ -16,7 +16,15 @@ const gridTemplate = columns.map((c) => c.meta?.width ?? '1fr').join(' ')
  * positioned absolutely at its place in that tall div.
  */
 export function VirtualTable({ tenders, total }: { tenders: Tender[]; total: number }) {
-  const table = useReactTable({ data: tenders, columns, getCoreRowModel: getCoreRowModel() })
+  const [sorting, setSorting] = useState<SortingState>([])
+  const table = useReactTable({
+    data: tenders,
+    columns,
+    state: { sorting },
+    onSortingChange: setSorting,
+    getCoreRowModel: getCoreRowModel(),
+    getSortedRowModel: getSortedRowModel(),
+  })
   const rows = table.getRowModel().rows
 
   const scrollRef = useRef<HTMLDivElement>(null)
@@ -27,10 +35,10 @@ export function VirtualTable({ tenders, total }: { tenders: Tender[]; total: num
     overscan: OVERSCAN,
   })
 
-  // A new result set starts at the top, not at an offset that may not exist any more.
+  // A new result set or a new sort order starts at the top.
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: 0 })
-  }, [tenders])
+  }, [tenders, sorting])
 
   return (
     <div>
@@ -42,11 +50,22 @@ export function VirtualTable({ tenders, total }: { tenders: Tender[]; total: num
           <div role="rowgroup" className="sticky top-0 z-10 bg-slate-100">
             {table.getHeaderGroups().map((group) => (
               <div key={group.id} role="row" className="grid text-left text-sm font-semibold" style={{ gridTemplateColumns: gridTemplate, height: ROW_HEIGHT }}>
-                {group.headers.map((h) => (
-                  <div key={h.id} role="columnheader" className={`flex items-center whitespace-nowrap px-2 ${h.column.columnDef.meta?.align === 'right' ? 'justify-end' : ''}`}>
-                    {flexRender(h.column.columnDef.header, h.getContext())}
-                  </div>
-                ))}
+                {group.headers.map((h) => {
+                  const dir = h.column.getIsSorted()
+                  return (
+                    <div
+                      key={h.id}
+                      role="columnheader"
+                      aria-sort={dir === 'asc' ? 'ascending' : dir === 'desc' ? 'descending' : 'none'}
+                      className={`flex items-center px-2 ${h.column.columnDef.meta?.align === 'right' ? 'justify-end' : ''}`}
+                    >
+                      <button type="button" className="flex items-center gap-1 whitespace-nowrap font-semibold" onClick={h.column.getToggleSortingHandler()}>
+                        {flexRender(h.column.columnDef.header, h.getContext())}
+                        <span aria-hidden className="w-3 text-xs">{dir === 'asc' ? '▲' : dir === 'desc' ? '▼' : ''}</span>
+                      </button>
+                    </div>
+                  )
+                })}
               </div>
             ))}
           </div>
