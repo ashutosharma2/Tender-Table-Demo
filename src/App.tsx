@@ -28,6 +28,13 @@ export function App() {
       <div className="mt-4">
         {tenders && <Explorer key={route} tenders={tenders} naive={route === 'naive'} />}
       </div>
+      <footer className="mt-8 border-t border-slate-200 pt-4 text-xs text-slate-500">
+        Data: real Polish public procurement notices (2024), from the{' '}
+        <a className="underline" href="https://github.com/atlasprzetargow/polish-tenders-dataset">Polish Public Tenders Dataset</a>{' '}
+        by <a className="underline" href="https://atlasprzetargow.pl">Atlas Przetargów</a>, licensed{' '}
+        <a className="underline" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Titles and buyers are in
+        Polish. Every deadline is in the past, so use &ldquo;Open as of a date&rdquo; to see what was open on a given day.
+      </footer>
     </main>
   )
 }

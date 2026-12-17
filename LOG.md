@@ -1,0 +1,3 @@
+# Build log (one line per session: the date, what shipped, what I learned)
+
+- 2026-12-17: Built the whole app in one session: scaffold and CI, a reproducible 50,000-row data slice, a virtualized table with search, filters, sort, monthly charts and an "open as of a date" control, a naive twin page, a measurement harness with pass marks fixed beforehand (ADR-003), two performance fixes after profiling, four Playwright tests and the README. Three marks were missed at first; two were fixed, and sorting by Title still misses (335.2 ms against 300 ms). Learned: profile before fixing (the filter was 4 ms; the cost was TanStack rebuilding 49,000 row objects per keystroke), and check which fields a dataset really fills before promising a filter on them.
