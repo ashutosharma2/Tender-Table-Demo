@@ -1,6 +1,7 @@
 // Measures /#/ (virtualized) and /#/naive as set out in docs/adr/003-measurement-method.md.
 //   npm run build && npm run measure
 // Writes measurements/results.json. Every figure is the median of RUNS runs.
+//   MEASURE_PAGES=virtualized MEASURE_OUT=/tmp/try.json npm run measure   (quick check of one page)
 import { spawn } from 'node:child_process'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import os from 'node:os'
@@ -8,6 +9,8 @@ import { gunzipSync } from 'node:zlib'
 import { chromium } from '@playwright/test'
 
 const RUNS = 3
+const PAGES = (process.env.MEASURE_PAGES ?? 'virtualized,naive').split(',')
+const OUT = process.env.MEASURE_OUT ?? 'measurements/results.json'
 const PORT = 4173
 const BASE = `http://localhost:${PORT}/`
 const CHROME = process.env.CHROMIUM_PATH ?? (existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined)
@@ -146,23 +149,23 @@ try {
   }
   const browser = await chromium.launch({ executablePath: CHROME })
   const results = { measuredAt: new Date().toISOString(), runs: RUNS, searchCounts: steps, env: { chromium: browser.version(), cpus: os.cpus().length, cpuModel: os.cpus()[0].model, node: process.version, headless: true, viewport: '1400x1000' }, scrollScript: SCROLL, pages: {} }
-  for (const [name, route] of [['virtualized', '#/'], ['naive', '#/naive']]) {
+  for (const [name, route] of [['virtualized', '#/'], ['naive', '#/naive']].filter(([n]) => PAGES.includes(n))) {
     const runs = []
     for (let i = 0; i < RUNS; i++) { runs.push(await measureRun(browser, route)); console.error(`${name} run ${i + 1}/${RUNS} done`) }
     results.pages[name] = { runs, median: summarize(runs) }
   }
   await browser.close()
-  writeFileSync('measurements/results.json', JSON.stringify(results, null, 2) + '\n')
+  writeFileSync(OUT, JSON.stringify(results, null, 2) + '\n')
 
-  const v = results.pages.virtualized.median, n = results.pages.naive.median
-  const line = (label, a, b) => console.log(`| ${label} | ${b} | ${a} |`)
+  const v = results.pages.virtualized?.median ?? {}, n = results.pages.naive?.median ?? {}
+  const line = (label, a, b) => console.log(`| ${label} | ${b ?? '-'} | ${a ?? '-'} |`)
   console.log(`Median of ${RUNS} runs. Chromium ${results.env.chromium}, ${results.env.cpus} CPUs.\n`)
   console.log('| Metric | Naive | Virtualized |\n|---|---|---|')
   line('Rows in the DOM (50,000 results)', v.rowsInDom, n.rowsInDom)
   line('DOM nodes', v.domNodes, n.domNodes)
   line('First render (ms)', v.firstRenderMs, n.firstRenderMs)
   line('Search, worst keystroke (ms)', v.searchWorstMs, n.searchWorstMs)
-  for (const c of SORT_COLUMNS) line(`Sort ${c} (ms)`, v.sortMs[c], n.sortMs[c])
+  for (const c of SORT_COLUMNS) line(`Sort ${c} (ms)`, v.sortMs?.[c], n.sortMs?.[c])
   line('Scroll frame, median (ms)', v.scrollMedianMs, n.scrollMedianMs)
   line('Scroll frame, p95 (ms)', v.scrollP95Ms, n.scrollP95Ms)
   line('Scroll frames over 33.3 ms (%)', v.scrollOver33Pct, n.scrollOver33Pct)

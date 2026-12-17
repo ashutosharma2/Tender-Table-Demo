@@ -1,6 +1,6 @@
-import { flexRender, getCoreRowModel, getSortedRowModel, useReactTable, type SortingState } from '@tanstack/react-table'
+import { flexRender, type Row, type Table } from '@tanstack/react-table'
 import { useVirtualizer } from '@tanstack/react-virtual'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import type { Tender } from '../data/types.ts'
 import { columns } from './columns.ts'
 
@@ -15,18 +15,7 @@ const gridTemplate = columns.map((c) => c.meta?.width ?? '1fr').join(' ')
  * all rows together, so the scrollbar is the right size; each rendered row is
  * positioned absolutely at its place in that tall div.
  */
-export function VirtualTable({ tenders, total }: { tenders: Tender[]; total: number }) {
-  const [sorting, setSorting] = useState<SortingState>([])
-  const table = useReactTable({
-    data: tenders,
-    columns,
-    state: { sorting },
-    onSortingChange: setSorting,
-    getCoreRowModel: getCoreRowModel(),
-    getSortedRowModel: getSortedRowModel(),
-  })
-  const rows = table.getRowModel().rows
-
+export function VirtualTable({ table, rows, total }: { table: Table<Tender>; rows: Row<Tender>[]; total: number }) {
   const scrollRef = useRef<HTMLDivElement>(null)
   const virtualizer = useVirtualizer({
     count: rows.length,
@@ -38,7 +27,7 @@ export function VirtualTable({ tenders, total }: { tenders: Tender[]; total: num
   // A new result set or a new sort order starts at the top.
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: 0 })
-  }, [tenders, sorting])
+  }, [rows])
 
   return (
     <div>

@@ -4,6 +4,7 @@ import type { Tender } from '../data/types.ts'
 import { Filters } from './Filters.tsx'
 import { buildSearchIndex, emptyFilters, filterTenders, type FilterState } from './filters.ts'
 import { NaiveTable } from '../naive/NaiveTable.tsx'
+import { useTenderRows } from './useTenderRows.ts'
 import { VirtualTable } from './VirtualTable.tsx'
 
 /** `naive` swaps the virtualized table for the all-rows-in-the-DOM one; everything else is identical. */
@@ -22,11 +23,13 @@ export function Explorer({ tenders, naive = false }: { tenders: Tender[]; naive?
   const asOfDefault = useMemo(() => tenders.reduce((max, t) => (t.published > max ? t.published : max), ''), [tenders])
   const visible = useMemo(() => filterTenders(tenders, index, deferred), [tenders, index, deferred])
 
+  const { table, rows } = useTenderRows(tenders, visible)
+
   return (
     <>
       <Filters value={filters} provinces={provinces} asOfDefault={asOfDefault} onChange={setFilters} />
       <MonthlyCharts tenders={visible} />
-      {naive ? <NaiveTable tenders={visible} total={tenders.length} /> : <VirtualTable tenders={visible} total={tenders.length} />}
+      {naive ? <NaiveTable table={table} rows={rows} total={tenders.length} /> : <VirtualTable table={table} rows={rows} total={tenders.length} />}
     </>
   )
 }

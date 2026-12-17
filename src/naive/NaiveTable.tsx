@@ -1,29 +1,17 @@
-import { flexRender, getCoreRowModel, getSortedRowModel, useReactTable, type SortingState } from '@tanstack/react-table'
-import { useEffect, useRef, useState } from 'react'
+import { flexRender, type Row, type Table } from '@tanstack/react-table'
+import { useEffect, useRef } from 'react'
 import type { Tender } from '../data/types.ts'
-import { columns } from '../table/columns.ts'
 
 /**
  * The "before" version. It uses the same columns, filters, sorting and row
  * height as VirtualTable; the only difference is that every row is a real <tr>
  * in the DOM instead of just the ones near the viewport.
  */
-export function NaiveTable({ tenders, total }: { tenders: Tender[]; total: number }) {
-  const [sorting, setSorting] = useState<SortingState>([])
-  const table = useReactTable({
-    data: tenders,
-    columns,
-    state: { sorting },
-    onSortingChange: setSorting,
-    getCoreRowModel: getCoreRowModel(),
-    getSortedRowModel: getSortedRowModel(),
-  })
-  const rows = table.getRowModel().rows
-
+export function NaiveTable({ table, rows, total }: { table: Table<Tender>; rows: Row<Tender>[]; total: number }) {
   const scrollRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: 0 })
-  }, [tenders, sorting])
+  }, [rows])
 
   return (
     <div>
