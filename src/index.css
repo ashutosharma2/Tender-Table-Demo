@@ -1,1 +1,8 @@
 @import "tailwindcss";
+
+/* Chart colours (validated default palette, slot 1 blue). Text and grid are tokens, never the series colour. */
+:root {
+  --chart-series: #257de0;
+  --chart-text: #666666;
+  --chart-grid: #e6e6e6;
+}

@@ -1,4 +1,5 @@
 import { useDeferredValue, useMemo, useState } from 'react'
+import { MonthlyCharts } from '../chart/MonthlyCharts.tsx'
 import type { Tender } from '../data/types.ts'
 import { Filters } from './Filters.tsx'
 import { buildSearchIndex, emptyFilters, filterTenders, type FilterState } from './filters.ts'
@@ -20,6 +21,7 @@ export function Explorer({ tenders }: { tenders: Tender[] }) {
   return (
     <>
       <Filters value={filters} provinces={provinces} onChange={setFilters} />
+      <MonthlyCharts tenders={visible} />
       <VirtualTable tenders={visible} total={tenders.length} />
     </>
   )
