@@ -2,13 +2,14 @@
 //   npm run build && npm run measure
 // Writes measurements/results.json. Every figure is the median of RUNS runs.
 //   MEASURE_PAGES=virtualized MEASURE_OUT=/tmp/try.json npm run measure   (quick check of one page)
+//   MEASURE_RUNS=10 raises the number of runs per page (default 3)
 import { spawn } from 'node:child_process'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import os from 'node:os'
 import { gunzipSync } from 'node:zlib'
 import { chromium } from '@playwright/test'
 
-const RUNS = 3
+const RUNS = Number(process.env.MEASURE_RUNS ?? 3)
 const PAGES = (process.env.MEASURE_PAGES ?? 'virtualized,naive').split(',')
 const OUT = process.env.MEASURE_OUT ?? 'measurements/results.json'
 const PORT = 4173
