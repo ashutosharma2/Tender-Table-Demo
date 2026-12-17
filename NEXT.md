@@ -1,11 +1,11 @@
 # Next session: one task
 
-**Settle the scroll mark**
-The app is live at https://ashutosharma2.github.io/Tender-Table-Demo/ and CI passes. One measured mark is open: the final run had 2.2% of scroll frames over 33.3 ms against a 1% mark, after 0.3% and 0.5% in earlier runs, and an alternating comparison with and without the worker gave 0.7% and 0.6%.
+**Measure the scroll mark on a machine with a GPU**
+The app is live at https://ashutosharma2.github.io/Tender-Table-Demo/ and CI passes. One mark has no trustworthy answer: the share of scroll frames over 33.3 ms (mark: at most 1%) was 2.2% in the final run and 1.35% over 10 runs, while alternating runs show the worker build and the build before it behave the same (0.8% and 0.7%). The headless, GPU-less Chromium in the work container swings between about 0.3% and 4%.
 
-Rerun `npm run measure` on a quiet machine, or raise the number of runs, and report whatever it shows. Do not change the mark.
+Run `MEASURE_RUNS=10 MEASURE_PAGES=virtualized npm run measure` on a laptop with a GPU (headless or headed Chromium), then write the result into the README and ADR-003 whichever side of the mark it lands on. Do not change the mark.
 
-Done when: the scroll mark has a result from enough runs to trust, written into the README and ADR-003.
+Done when: the scroll mark has a result from a machine with a GPU in the README and ADR-003.
 
 ## End of every milestone
 - Update README.md (results, limits) and docs/project-story.md (actions, results, every real error hit).

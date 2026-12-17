@@ -99,6 +99,18 @@ On that comparison the worker does not change scrolling (0.7% against 0.6%), sea
 
 Two designs were tried first and rejected on measurement: handing the worker its input through TanStack's `row.getValue` (300,000 calls) added about 100 ms to first render, and deferring the hand-off to browser idle time moved that cost into the scroll test and raised dropped frames. Building the six plain column arrays directly costs about 25 ms of main-thread time.
 
+### Settling the scroll mark (more runs)
+
+The scroll mark was missed in the worker round (2.2%, median of 3). To see whether that was noise, the virtualized page was run 10 times (`measurements/results-virtualized-10-runs.json`, `MEASURE_RUNS=10`) and then the build before the worker and the build with it were run alternately, 9 runs each, in three rounds (`measurements/ab-before-worker-vs-worker.json`). The marks were not changed.
+
+| Evidence | Frames over 33.3 ms |
+|---|---|
+| Worker build, 10 runs | median 1.35%, mean 1.8%, range 0.7 to 4.3%, 7 of 10 runs over 1% (**miss**) |
+| Before the worker, 9 alternating runs | median 0.7%, mean 0.96%, 3 of 9 over 1% |
+| With the worker, same 9 alternating runs | median 0.8%, mean 1.1%, 3 of 9 over 1% |
+
+The 95th-percentile frame stayed at 16.8 ms in 8 of the 10 runs and was 33.3 ms in 2. Findings: the worker does not change scrolling (the alternating runs are indistinguishable); the share of dropped frames moves between roughly 0.3% and 4% across runs and across the day, and is near the 1% mark for every build tried; so a headless Chromium without a GPU cannot say whether this mark is met. The verdict stays **miss** for the 10-run median, and the open question is whether it is met on hardware with a GPU. The same comparison also showed the Title sort of the build before the worker at 302.6 ms (median of 9), a hair over its mark, and 59.0 ms with the worker.
+
 ## Alternatives considered
 
 - Lighthouse or DevTools traces by hand: slower to repeat and hard to review in a diff. A script anyone can rerun is stronger evidence.

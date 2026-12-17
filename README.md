@@ -27,7 +27,7 @@ Targets were fixed in [ADR-003](docs/adr/003-measurement-method.md) before any m
 
 Also recorded: DOM nodes 400,533 naive vs 983 virtualized; first render 12,163.9 ms vs 862.4 ms; median search keystroke 65.3 ms virtualized.
 
-**One target is missed in this run.** 2.2% of scroll frames took over 33.3 ms against a 1% mark (the three runs were 2.2, 1, 3.2%). The 95th-percentile frame is still 16.8 ms, so these are occasional single dropped frames. The same code is not clearly worse than the version before it: an interleaved comparison on the same machine (below) gave 0.7% without the worker and 0.6% with it. The container was also slower during this run (the naive page's first render took 12.2 s against 9.7 s in the run before), so I read the swing as machine noise, but three runs cannot prove that, and the mark is reported as missed. An earlier run of the same app gave 0.5%.
+**One target is missed, and I could not settle it here.** In this run 2.2% of scroll frames took over 33.3 ms against a 1% mark (the three runs were 2.2, 1, 3.2%). The 95th-percentile frame is still 16.8 ms, so these are occasional single dropped frames. I then reran it with more runs ([`results-virtualized-10-runs.json`](measurements/results-virtualized-10-runs.json)): the median over 10 runs was **1.35%** (range 0.7 to 4.3%, 7 of 10 runs over 1%), also a miss. Two interleaved comparisons on the same machine show the worker is not the cause: 0.7% before the worker against 0.6% with it (6 runs each), and 0.7% against 0.8% (9 runs each, [`ab-before-worker-vs-worker.json`](measurements/ab-before-worker-vs-worker.json); 3 of 9 runs over 1% for both). The share of dropped frames in this container swings between about 0.3% and 4% from run to run and from hour to hour, and sits around the mark for every build I tried, so this environment cannot say whether the mark is met. It needs a machine with a GPU; the mark was not changed.
 
 ### What changed along the way
 
@@ -81,6 +81,7 @@ The naive page shares the same row and sort code, so it got faster too, and it i
 - Numbers come from headless Chromium in a container with no GPU, not a laptop. The ratios are the evidence, not the absolute times.
 - A sort in the first moments after load, before the worker has ranked the columns, takes the slower collator path (about 280 ms for Title).
 - The worker adds about 66 ms to first render.
+- The scroll mark (at most 1% of frames over 33.3 ms) is missed in the final run and in a 10-run rerun, and no build I tried clears it reliably in this container (see Results).
 - The JavaScript bundle is 739.1 kB (214.4 kB gzipped), nearly all Recharts, and not split.
 - Fixed row height; long titles are cut off with an ellipsis (hover shows the full title).
 - Routes use the URL hash (`/#/naive`), not paths.
