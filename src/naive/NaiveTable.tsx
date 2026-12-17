@@ -11,13 +11,13 @@ export function NaiveTable({ tenders }: { tenders: Tender[] }) {
       <table className="w-full table-fixed border-collapse text-sm">
         <thead className="sticky top-0 bg-slate-100 text-left">
           <tr className="h-9">
-            <th className="w-[38%] px-2">Title</th>
+            <th className="w-[32%] px-2">Title</th>
             <th className="w-[20%] px-2">Buyer</th>
-            <th className="w-[10%] px-2">City</th>
-            <th className="w-[10%] px-2">Province</th>
+            <th className="w-[11%] px-2">City</th>
+            <th className="w-[11%] px-2">Province</th>
             <th className="w-[8%] px-2">Type</th>
-            <th className="w-[7%] px-2">Deadline</th>
-            <th className="w-[7%] px-2 text-right">Value (PLN)</th>
+            <th className="w-[9%] px-2">Deadline</th>
+            <th className="w-[9%] px-2 text-right">Value (PLN)</th>
           </tr>
         </thead>
         <tbody>
