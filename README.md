@@ -1,5 +1,7 @@
 # Tender table demo
 
+[![checks](https://github.com/ashutosharma2/Tender-Table-Demo/actions/workflows/checks.yml/badge.svg)](https://github.com/ashutosharma2/Tender-Table-Demo/actions/workflows/checks.yml)
+
 **Can a person find the right tender among 50,000 without waiting on the screen?**
 
 Public tender lists are huge, and a small supplier needs only a small part of one. This is a single-page app that lists 50,000 real Polish public procurement notices and keeps the screen fast: search by title or buyer, filter by region, procurement type and value, sort any column, and see the matching tenders charted by deadline month. Everything runs in the browser.
@@ -69,7 +71,6 @@ The naive page shares the same row and sort code, so it got faster too, and it i
 - Routes use the URL hash (`/#/naive`), not paths.
 - The expected-count check in the search test mirrors the app's search rule, so it would not catch a shared misreading of that rule.
 - No pagination, server, sign-in, saved views, exports, mobile layout or accessibility audit, by design.
-- The CI workflow has not yet run on GitHub.
 
 ## Run it
 

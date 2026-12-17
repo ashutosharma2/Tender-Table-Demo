@@ -2,7 +2,7 @@
 
 Scenario, Obstacle, Action, Result, Troubleshooting. How this was planned and built, the decisions behind it, and what went wrong. Measurements are in [ADR-003](adr/003-measurement-method.md) and [`measurements/`](../measurements/).
 
-**Status:** the app, tests and measurements are built. The repository is not published yet and CI has not run on GitHub.
+**Status:** the app, tests and measurements are built, the repository is published and CI passes on `main`. The app is not hosted anywhere yet.
 
 ---
 
@@ -44,4 +44,4 @@ On the virtualized page, with 50,000 results: 30 rows in the DOM against 50,000,
 | A full measurement run aborted after about 10 minutes | A naive sort passed the harness's 30 s safety cap | Raised it to 120 s and saved finished pages as the run goes | A safety limit must exceed the slowest thing it guards |
 | A browser check ran against a stale build | The build had failed on a typing error and the old files were still being served | Fixed the types and reran | Read the build result before trusting what the browser shows |
 | Sorting by Title still misses | The Polish collator alone needs about 180 ms for 50,000 titles in Chromium | Not fixed. A Web Worker would help but was outside the plan | Report a missed target; do not move it |
-| The first push was refused with a 403 | Push access to the new repository was not set up | Left for the repository owner to fix | Know early whether the work can leave the container |
+| The first push was refused with a 403 | Push access to the new repository was not set up | The repository owner fixed access; the push then worked and the first CI run passed (lint, 27 unit tests, build, 4 Playwright tests) | Know early whether the work can leave the container |

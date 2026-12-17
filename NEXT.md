@@ -1,13 +1,12 @@
 # Next session: one task
 
-**Get the repo published and CI green**
-The code is committed locally but the first push was refused (403): push access to `ashutosharma2/Tender-Table-Demo` was not set up.
+**Decide the Title sort, then host the app**
+The repository is published and CI passes on `main`. Two things are open:
 
-1. Fix push access, then push the branches.
-2. Watch the first CI run. It has never run on GitHub: it installs Chromium through Playwright 1.66.0, while the tests were only run here against a preinstalled Chromium.
-3. Decide on the Title sort (335.2 ms against a 300 ms mark): precompute the Polish order in a Web Worker, or leave it as a reported miss.
+1. Sorting by Title takes 335.2 ms against a 300 ms mark. Precompute the Polish order in a Web Worker, or leave it as a reported miss.
+2. The README's live link says "not published yet". Host the built app somewhere static and add the link.
 
-Done when: CI is green on the pushed branch, and the README's "CI has not run" limit and the live-link line are updated.
+Done when: the Title sort is either under its mark in a rerun of `npm run measure` or documented as accepted, and the README has a working live link.
 
 ## End of every milestone
 - Update README.md (results, limits) and docs/project-story.md (actions, results, every real error hit).
