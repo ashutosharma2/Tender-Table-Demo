@@ -1,7 +1,8 @@
 import { getCoreRowModel, useReactTable, type SortingState } from '@tanstack/react-table'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { Tender } from '../data/types.ts'
 import { columns } from './columns.ts'
+import { startRanking } from './ranks.ts'
 import { sortRows } from './sort.ts'
 
 /**
@@ -26,6 +27,9 @@ export function useTenderRows(all: Tender[], visible: Tender[]) {
 
   const coreRows = table.getCoreRowModel().rows
   const rowOf = useMemo(() => new Map(coreRows.map((r) => [r.original, r])), [coreRows])
+  // Rank the text columns in a worker, so a first sort on them is quick.
+  useEffect(() => startRanking(all), [all])
+
   const rows = useMemo(() => sortRows(visible.map((t) => rowOf.get(t)!), sorting), [visible, rowOf, sorting])
   return { table, rows }
 }

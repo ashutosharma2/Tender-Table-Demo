@@ -1,12 +1,9 @@
 import type { Row, SortingState } from '@tanstack/react-table'
 import type { Tender } from '../data/types.ts'
+import { polishCompare } from './collator.ts'
+import { getRanks } from './ranks.ts'
 
-const collator = new Intl.Collator('pl')
-
-/** Polish alphabetical order: Ł sorts after L, Ś after S, not after Z as plain < would put them. */
-export function polishCompare(a: string, b: string): number {
-  return collator.compare(a, b)
-}
+export { polishCompare }
 
 /**
  * Sorts a list of table rows by the first sort in `sorting`. Rows with no value
@@ -15,19 +12,34 @@ export function polishCompare(a: string, b: string): number {
  *
  * Each row's value is read once into `keys`, and the sort moves row numbers
  * around: asking each row for its value on every comparison (about 1.6 million
- * calls for 50,000 rows) cost more than the Polish collation itself.
+ * calls for 50,000 rows) cost more than the Polish collation itself. When the
+ * worker has already ranked the column, `keys` are small integers and the
+ * collator is not needed at all; otherwise it compares the strings directly.
+ * Both paths give the same order.
  */
 export function sortRows(rows: Row<Tender>[], sorting: SortingState): Row<Tender>[] {
   const sort = sorting[0]
   if (!sort) return rows
   const dir = sort.desc ? -1 : 1
-  const keys = rows.map((r) => r.getValue(sort.id))
+  const ranks = getRanks(sort.id)
   const order = Array.from(rows.keys())
-  order.sort((i, j) => {
-    const x = keys[i]
-    const y = keys[j]
-    if (x === undefined || y === undefined) return x === y ? 0 : x === undefined ? 1 : -1
-    return dir * (typeof x === 'number' ? x - (y as number) : collator.compare(String(x), String(y)))
-  })
+
+  if (ranks) {
+    const keys = rows.map((r) => ranks[r.index])
+    order.sort((i, j) => {
+      const x = keys[i]
+      const y = keys[j]
+      if (x < 0 || y < 0) return x === y ? 0 : x < 0 ? 1 : -1
+      return dir * (x - y)
+    })
+  } else {
+    const keys = rows.map((r) => r.getValue(sort.id))
+    order.sort((i, j) => {
+      const x = keys[i]
+      const y = keys[j]
+      if (x === undefined || y === undefined) return x === y ? 0 : x === undefined ? 1 : -1
+      return dir * (typeof x === 'number' ? x - (y as number) : polishCompare(String(x), String(y)))
+    })
+  }
   return order.map((i) => rows[i])
 }

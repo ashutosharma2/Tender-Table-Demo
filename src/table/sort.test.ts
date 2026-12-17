@@ -2,6 +2,8 @@ import { createTable, getCoreRowModel, type Row } from '@tanstack/react-table'
 import { describe, expect, it } from 'vitest'
 import type { Tender } from '../data/types.ts'
 import { columns } from './columns.ts'
+import { rankStrings } from './rank.ts'
+import { RANKED_COLUMNS, clearRanks, setRanks } from './ranks.ts'
 import { polishCompare, sortRows } from './sort.ts'
 
 describe('polishCompare', () => {
@@ -44,6 +46,20 @@ describe('sortRows', () => {
   it('sorts numbers, ties in original order, missing last', () => {
     expect(ids([{ id: 'value', desc: false }])).toEqual(['e', 'a', 'd', 'c', 'b'])
     expect(ids([{ id: 'value', desc: true }])).toEqual(['c', 'a', 'd', 'e', 'b'])
+  })
+  it('gives the same order from worker ranks as from the collator', () => {
+    const viaCollator = [false, true].map((desc) => ids([{ id: 'city', desc }]))
+    setRanks('city', rankStrings(rows.map((r) => r.getValue<string | undefined>('city'))))
+    try {
+      expect([false, true].map((desc) => ids([{ id: 'city', desc }]))).toEqual(viaCollator)
+    } finally {
+      clearRanks()
+    }
+  })
+  it('reads each ranked column the same way the table does', () => {
+    for (const [column, read] of Object.entries(RANKED_COLUMNS)) {
+      expect(rows.map((r) => r.getValue(column))).toEqual(data.map(read))
+    }
   })
   it('does not change the rows it was given', () => {
     const before = rows.map((r) => r.original.id)
