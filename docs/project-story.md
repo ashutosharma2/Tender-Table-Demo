@@ -2,7 +2,7 @@
 
 Scenario, Obstacle, Action, Result, Troubleshooting. How this was planned and built, the decisions behind it, and what went wrong. Measurements are in [ADR-003](adr/003-measurement-method.md) and [`measurements/`](../measurements/).
 
-**Status:** the app, tests and measurements are built, the repository is published and CI passes on `main`. The app is not hosted anywhere yet.
+**Status:** the app, tests and measurements are built, the repository is published and CI passes on `main`. The app is live on GitHub Pages.
 
 ---
 
@@ -47,4 +47,6 @@ On the virtualized page, with 50,000 results: 30 rows in the DOM against 50,000,
 | The first worker version slowed first render | It read 300,000 values through `row.getValue` to build the worker's input (about 100 ms) | Build the six column arrays from the tenders directly (about 25 ms), with a test that they match the table's accessors | Measure the hand-off, not only the work it enables |
 | Deferring the hand-off to idle time raised dropped frames | The idle callback ran inside the scroll test | Dropped it; start the worker right away | A fix that moves cost around can hide it from one metric and charge it to another |
 | Scroll frames over 33.3 ms missed in the final run (2.2%) after passing earlier | Unclear. The version without the worker and with it gave 0.7% and 0.6% when run alternately, and the container was slower during the run | Reported as measured; the run was not repeated until it passed | Three runs cannot separate a real regression from a noisy machine; say so |
+| The first Pages deploy failed with a 404 | The workflow ran before GitHub Pages was active for the repository, so the deployment could not be created | Re-ran only the failed deploy job once Pages was enabled; it succeeded | A deploy workflow needs the platform setting turned on first; push the workflow to a branch, not `main`, until it is |
+| The live site could not be opened from the work environment | The environment's network allowlist did not include the Pages host | The host was allowed on an approval card, after which the live page was loaded and checked in a browser | Check the real deployment, not only the green workflow |
 | The first push was refused with a 403 | Push access to the new repository was not set up | The repository owner fixed access; the push then worked and the first CI run passed (lint, 27 unit tests, build, 4 Playwright tests) | Know early whether the work can leave the container |

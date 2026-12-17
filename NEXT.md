@@ -1,12 +1,11 @@
 # Next session: one task
 
-**Host the app and settle the scroll mark**
-The repository is published and CI passes. Two things are open:
+**Settle the scroll mark**
+The app is live at https://ashutosharma2.github.io/Tender-Table-Demo/ and CI passes. One measured mark is open: the final run had 2.2% of scroll frames over 33.3 ms against a 1% mark, after 0.3% and 0.5% in earlier runs, and an alternating comparison with and without the worker gave 0.7% and 0.6%.
 
-1. The final measurement run missed the scroll mark (2.2% of frames over 33.3 ms against 1%) after passing it earlier, and an alternating comparison suggests the worker is not the cause. Rerun `npm run measure` on a quiet machine, or add more runs, and report whatever it shows.
-2. The README's live link says "not published yet". Host the built app somewhere static and add the link.
+Rerun `npm run measure` on a quiet machine, or raise the number of runs, and report whatever it shows. Do not change the mark.
 
-Done when: the scroll mark has a trustworthy result (more runs or a quieter machine), and the README has a working live link.
+Done when: the scroll mark has a result from enough runs to trust, written into the README and ADR-003.
 
 ## End of every milestone
 - Update README.md (results, limits) and docs/project-story.md (actions, results, every real error hit).

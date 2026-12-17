@@ -8,7 +8,7 @@ Public tender lists are huge, and a small supplier needs only a small part of on
 
 ![The app with 50,000 tenders loaded](docs/screenshot.png)
 
-**Live link:** not published yet. No hosting is set up, so run it locally (see below).
+**Live:** https://ashutosharma2.github.io/Tender-Table-Demo/ (GitHub Pages, redeployed on every push to `main`). The performance figures below were measured locally against the production build, not on the live site.
 
 ## Results
 
@@ -99,6 +99,8 @@ npm run e2e            # 4 Playwright tests, against the production build
 npm run measure        # both pages, 3 runs each, about 16 minutes; writes measurements/results.json
 pip install duckdb && python3 -I scripts/make_slice.py   # rebuild the data slice
 ```
+
+Pushes to `main` deploy to GitHub Pages through `.github/workflows/pages.yml`; a local build for that site uses `BASE_PATH=/Tender-Table-Demo/ npm run build`.
 
 `npm run e2e` needs Chromium: `npx playwright install chromium`, or point `CHROMIUM_PATH` at an installed one.
 
