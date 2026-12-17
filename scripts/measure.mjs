@@ -37,7 +37,7 @@ const harness = `
     const t0 = performance.now()
     act()
     const tick = () => {
-      if (performance.now() - t0 > 30000) return reject(new Error('timed out'))
+      if (performance.now() - t0 > 120000) return reject(new Error('timed out'))
       if (!done()) return requestAnimationFrame(tick)
       requestAnimationFrame(() => requestAnimationFrame(() => resolve(performance.now() - t0)))
     }
@@ -153,6 +153,7 @@ try {
     const runs = []
     for (let i = 0; i < RUNS; i++) { runs.push(await measureRun(browser, route)); console.error(`${name} run ${i + 1}/${RUNS} done`) }
     results.pages[name] = { runs, median: summarize(runs) }
+    writeFileSync(OUT, JSON.stringify(results, null, 2) + '\n') // keep finished pages if a later one fails
   }
   await browser.close()
   writeFileSync(OUT, JSON.stringify(results, null, 2) + '\n')

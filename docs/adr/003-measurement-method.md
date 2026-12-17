@@ -52,6 +52,25 @@ Recorded only: DOM nodes 979 vs 400,529; first render 711 ms vs 10,089 ms; media
 
 Two marks are missed on the virtualized page: the first search keystroke (`d`, which still leaves 48,890 rows) and sorting the two text columns, which use the Polish collator. Virtualization fixed what it was meant to fix (the DOM and scrolling); the remaining time is spent in JavaScript, not in the DOM. The search keystrokes after the first were all under 130 ms. Why the first keystroke and the text sorts are slow has not been investigated yet, so no cause is claimed here.
 
+### After the fixes (second run, same method and marks)
+
+Profiling the misses showed two causes that were not the collator alone: TanStack Table rebuilt a row object for each of about 49,000 matching rows on every filter change, and sorting called `row.getValue` about 1.6 million times. The fixes were to build the rows once and to read each row's value once per sort (the commits "Build the table rows once and filter and sort on that list" and "Sort by values read once instead of per comparison"). All 28 sort views (7 columns, both directions, with and without a filter) came out identical to the original order. Raw runs for both rounds are in `measurements/results-before-fixes.json` and `measurements/results.json`.
+
+| Check | Mark | Before | After | Verdict |
+|---|---|---|---|---|
+| Rows in the DOM | under 100 | 30 | 30 | Pass |
+| Search, worst of 5 keystrokes | under 200 ms | 247.1 ms | 97.1 ms | **Pass** (was a miss) |
+| Sort Title | under 300 ms | 510.2 ms | 335.2 ms | **Still a miss** |
+| Sort Buyer | under 300 ms | 415.0 ms | 263.4 ms | **Pass** (was a miss) |
+| Sort Value | under 300 ms | 64.7 ms | 45.5 ms | Pass |
+| Sort Deadline | under 300 ms | 126.7 ms | 82.0 ms | Pass |
+| Scroll p95 frame | at most 20 ms | 16.8 ms | 16.8 ms | Pass |
+| Scroll frames over 33.3 ms | at most 1% | 0.3% | 0.5% | Pass |
+
+Title is still over its mark, and noisy: its three runs were 352.8, 276.6 and 335.2 ms, so the median is over and one run was under. In Chromium the Polish collator alone needs about 180 ms to order 50,000 titles, so the remaining headroom is small. Ordering the titles ahead of time, off the main thread, would remove it, but that adds a Web Worker, which is outside the approved plan, so it has not been done.
+
+The naive page shares the same row and sort code, so it improved too (worst search keystroke 11,531.5 ms to 4,801.5 ms; first render 10,088.7 ms to 9,653.7 ms), and it remains 10 to 29 seconds per sort. The "before" comparison for the README is therefore the first run (`results-before-fixes.json`), measured when both pages still used TanStack's own row and sort models, next to the final run.
+
 ## Alternatives considered
 
 - Lighthouse or DevTools traces by hand: slower to repeat and hard to review in a diff. A script anyone can rerun is stronger evidence.
