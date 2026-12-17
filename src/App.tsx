@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { loadTenders } from './data/loadTenders.ts'
 import type { Tender } from './data/types.ts'
 import { NaiveTable } from './naive/NaiveTable.tsx'
-import { VirtualTable } from './table/VirtualTable.tsx'
+import { Explorer } from './table/Explorer.tsx'
 import { useRoute } from './route.ts'
 
 export function App() {
@@ -28,7 +28,7 @@ export function App() {
       </p>
       <div className="mt-4">
         {tenders && route === 'naive' && <NaiveTable tenders={tenders} />}
-        {tenders && route === 'table' && <VirtualTable tenders={tenders} />}
+        {tenders && route === 'table' && <Explorer tenders={tenders} />}
       </div>
     </main>
   )

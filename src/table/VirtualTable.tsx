@@ -1,6 +1,6 @@
 import { flexRender, getCoreRowModel, useReactTable } from '@tanstack/react-table'
 import { useVirtualizer } from '@tanstack/react-virtual'
-import { useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import type { Tender } from '../data/types.ts'
 import { columns } from './columns.ts'
 
@@ -15,7 +15,7 @@ const gridTemplate = columns.map((c) => c.meta?.width ?? '1fr').join(' ')
  * all rows together, so the scrollbar is the right size; each rendered row is
  * positioned absolutely at its place in that tall div.
  */
-export function VirtualTable({ tenders }: { tenders: Tender[] }) {
+export function VirtualTable({ tenders, total }: { tenders: Tender[]; total: number }) {
   const table = useReactTable({ data: tenders, columns, getCoreRowModel: getCoreRowModel() })
   const rows = table.getRowModel().rows
 
@@ -27,10 +27,15 @@ export function VirtualTable({ tenders }: { tenders: Tender[] }) {
     overscan: OVERSCAN,
   })
 
+  // A new result set starts at the top, not at an offset that may not exist any more.
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ top: 0 })
+  }, [tenders])
+
   return (
     <div>
       <p className="mb-2 text-sm text-slate-600" data-testid="row-count">
-        {rows.length.toLocaleString()} tenders
+        {rows.length.toLocaleString()} of {total.toLocaleString()} tenders
       </p>
       <div ref={scrollRef} className="h-[70vh] overflow-auto rounded border border-slate-300" data-testid="scroller">
         <div role="table" aria-rowcount={rows.length + 1} className="min-w-[960px]">
