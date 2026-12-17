@@ -3,9 +3,11 @@ import { MonthlyCharts } from '../chart/MonthlyCharts.tsx'
 import type { Tender } from '../data/types.ts'
 import { Filters } from './Filters.tsx'
 import { buildSearchIndex, emptyFilters, filterTenders, type FilterState } from './filters.ts'
+import { NaiveTable } from '../naive/NaiveTable.tsx'
 import { VirtualTable } from './VirtualTable.tsx'
 
-export function Explorer({ tenders }: { tenders: Tender[] }) {
+/** `naive` swaps the virtualized table for the all-rows-in-the-DOM one; everything else is identical. */
+export function Explorer({ tenders, naive = false }: { tenders: Tender[]; naive?: boolean }) {
   const [filters, setFilters] = useState<FilterState>(emptyFilters)
   // The inputs update at once; the table follows the deferred copy, so React can
   // keep typing responsive and filter 50,000 rows in a lower-priority render.
@@ -24,7 +26,7 @@ export function Explorer({ tenders }: { tenders: Tender[] }) {
     <>
       <Filters value={filters} provinces={provinces} asOfDefault={asOfDefault} onChange={setFilters} />
       <MonthlyCharts tenders={visible} />
-      <VirtualTable tenders={visible} total={tenders.length} />
+      {naive ? <NaiveTable tenders={visible} total={tenders.length} /> : <VirtualTable tenders={visible} total={tenders.length} />}
     </>
   )
 }

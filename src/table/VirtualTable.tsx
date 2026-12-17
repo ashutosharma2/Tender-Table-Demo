@@ -59,7 +59,7 @@ export function VirtualTable({ tenders, total }: { tenders: Tender[]; total: num
                       aria-sort={dir === 'asc' ? 'ascending' : dir === 'desc' ? 'descending' : 'none'}
                       className={`flex items-center px-2 ${h.column.columnDef.meta?.align === 'right' ? 'justify-end' : ''}`}
                     >
-                      <button type="button" className="flex items-center gap-1 whitespace-nowrap font-semibold" onClick={h.column.getToggleSortingHandler()}>
+                      <button type="button" data-testid={`sort-${h.column.id}`} className="flex items-center gap-1 whitespace-nowrap font-semibold" onClick={h.column.getToggleSortingHandler()}>
                         {flexRender(h.column.columnDef.header, h.getContext())}
                         <span aria-hidden className="w-3 text-xs">{dir === 'asc' ? '▲' : dir === 'desc' ? '▼' : ''}</span>
                       </button>
@@ -76,6 +76,7 @@ export function VirtualTable({ tenders, total }: { tenders: Tender[]; total: num
                 <div
                   key={row.id}
                   role="row"
+                  data-row
                   aria-rowindex={item.index + 2}
                   className="absolute left-0 grid w-full border-t border-slate-200 text-sm"
                   style={{ gridTemplateColumns: gridTemplate, height: ROW_HEIGHT, transform: `translateY(${item.start}px)` }}
