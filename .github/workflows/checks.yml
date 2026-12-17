@@ -1,5 +1,5 @@
-# Runs lint, unit tests and the build on each pull request and on main.
-# Read-only access, no secrets. Playwright joins this job in the commit that adds the tests.
+# Runs lint, unit tests, the build and the Playwright tests on each pull request and on main.
+# Read-only access, no secrets.
 name: checks
 
 on:
@@ -30,3 +30,5 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e
