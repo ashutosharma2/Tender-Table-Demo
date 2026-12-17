@@ -1,0 +1,230 @@
+{
+  "measuredAt": "2026-12-17T12:08:26.606Z",
+  "runs": 3,
+  "searchCounts": [
+    50000,
+    48890,
+    13675,
+    7959,
+    4209,
+    289
+  ],
+  "env": {
+    "chromium": "158.0.8127.88",
+    "cpus": 4,
+    "cpuModel": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "node": "v22.23.5",
+    "headless": true,
+    "viewport": "1400x1000"
+  },
+  "scrollScript": {
+    "frames": 600,
+    "step": 1200
+  },
+  "pages": {
+    "virtualized": {
+      "runs": [
+        {
+          "firstRenderMs": 719,
+          "domNodes": 979,
+          "rowsInDom": 30,
+          "countText": "50,000 of 50,000 tenders",
+          "scroll": {
+            "frames": 599,
+            "medianMs": 16.7,
+            "p95Ms": 16.8,
+            "maxMs": 33.4,
+            "over33Pct": 0.5
+          },
+          "searchMs": [
+            91.3,
+            114,
+            64.6,
+            65.1,
+            64.7
+          ],
+          "searchWorstMs": 114,
+          "sortMs": {
+            "title": 352.8,
+            "buyer": 263.4,
+            "value": 48.2,
+            "deadline": 81.4
+          }
+        },
+        {
+          "firstRenderMs": 681.7,
+          "domNodes": 979,
+          "rowsInDom": 30,
+          "countText": "50,000 of 50,000 tenders",
+          "scroll": {
+            "frames": 599,
+            "medianMs": 16.7,
+            "p95Ms": 16.7,
+            "maxMs": 33.4,
+            "over33Pct": 0.3
+          },
+          "searchMs": [
+            87,
+            81,
+            66.5,
+            63.3,
+            64.9
+          ],
+          "searchWorstMs": 87,
+          "sortMs": {
+            "title": 276.6,
+            "buyer": 218,
+            "value": 45.5,
+            "deadline": 82
+          }
+        },
+        {
+          "firstRenderMs": 683.7,
+          "domNodes": 979,
+          "rowsInDom": 30,
+          "countText": "50,000 of 50,000 tenders",
+          "scroll": {
+            "frames": 599,
+            "medianMs": 16.7,
+            "p95Ms": 16.8,
+            "maxMs": 66.6,
+            "over33Pct": 0.5
+          },
+          "searchMs": [
+            97.1,
+            83.2,
+            68.4,
+            63.9,
+            68.7
+          ],
+          "searchWorstMs": 97.1,
+          "sortMs": {
+            "title": 335.2,
+            "buyer": 267.9,
+            "value": 43.6,
+            "deadline": 99.9
+          }
+        }
+      ],
+      "median": {
+        "rowsInDom": 30,
+        "domNodes": 979,
+        "firstRenderMs": 683.7,
+        "searchWorstMs": 97.1,
+        "searchMedianKeystrokeMs": 66.5,
+        "sortMs": {
+          "title": 335.2,
+          "buyer": 263.4,
+          "value": 45.5,
+          "deadline": 82
+        },
+        "scrollP95Ms": 16.8,
+        "scrollMedianMs": 16.7,
+        "scrollMaxMs": 33.4,
+        "scrollOver33Pct": 0.5
+      }
+    },
+    "naive": {
+      "runs": [
+        {
+          "firstRenderMs": 9816.4,
+          "domNodes": 400529,
+          "rowsInDom": 50000,
+          "countText": "50,000 of 50,000 tenders",
+          "scroll": {
+            "frames": 599,
+            "medianMs": 266.6,
+            "p95Ms": 299.9,
+            "maxMs": 3016.6,
+            "over33Pct": 100
+          },
+          "searchMs": [
+            5157,
+            2099.7,
+            818.7,
+            498.1,
+            227
+          ],
+          "searchWorstMs": 5157,
+          "sortMs": {
+            "title": 15346.6,
+            "buyer": 26641.6,
+            "value": 14933,
+            "deadline": 10339.2
+          }
+        },
+        {
+          "firstRenderMs": 9533.9,
+          "domNodes": 400529,
+          "rowsInDom": 50000,
+          "countText": "50,000 of 50,000 tenders",
+          "scroll": {
+            "frames": 599,
+            "medianMs": 266.7,
+            "p95Ms": 300,
+            "maxMs": 3399.9,
+            "over33Pct": 100
+          },
+          "searchMs": [
+            4729.5,
+            2911.4,
+            1113.4,
+            699.5,
+            295
+          ],
+          "searchWorstMs": 4729.5,
+          "sortMs": {
+            "title": 15711.3,
+            "buyer": 24845.8,
+            "value": 17739.8,
+            "deadline": 10085
+          }
+        },
+        {
+          "firstRenderMs": 9653.7,
+          "domNodes": 400529,
+          "rowsInDom": 50000,
+          "countText": "50,000 of 50,000 tenders",
+          "scroll": {
+            "frames": 599,
+            "medianMs": 266.7,
+            "p95Ms": 316.6,
+            "maxMs": 3349.9,
+            "over33Pct": 100
+          },
+          "searchMs": [
+            4801.5,
+            2125.4,
+            846.3,
+            624.7,
+            244.4
+          ],
+          "searchWorstMs": 4801.5,
+          "sortMs": {
+            "title": 15597.2,
+            "buyer": 29444.7,
+            "value": 17002.3,
+            "deadline": 10289.1
+          }
+        }
+      ],
+      "median": {
+        "rowsInDom": 50000,
+        "domNodes": 400529,
+        "firstRenderMs": 9653.7,
+        "searchWorstMs": 4801.5,
+        "searchMedianKeystrokeMs": 846.3,
+        "sortMs": {
+          "title": 15597.2,
+          "buyer": 26641.6,
+          "value": 17002.3,
+          "deadline": 10289.1
+        },
+        "scrollP95Ms": 300,
+        "scrollMedianMs": 266.7,
+        "scrollMaxMs": 3349.9,
+        "scrollOver33Pct": 100
+      }
+    }
+  }
+}

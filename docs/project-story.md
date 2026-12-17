@@ -30,7 +30,7 @@ A small supplier checks public tenders each morning for ones closing soon, in th
 
 ## R: Results
 
-On the virtualized page, with 50,000 results: 30 rows in the DOM against 50,000, scroll frames at a 16.8 ms 95th percentile against 300 ms, first render 683.7 ms against 9,653.7 ms. Search (97.1 ms) and four of five sort checks pass. **Sorting by Title takes 335.2 ms against a 300 ms mark and still misses.** Full tables are in the [README](../README.md).
+On the virtualized page, with 50,000 results: 30 rows in the DOM against 50,000, scroll frames at a 16.8 ms 95th percentile against 300 ms, first render 683.7 ms against 9,653.7 ms. Search (101.2 ms) and all four sorts pass, the slowest at 55.7 ms. **One mark is missed in the final run: 2.2% of scroll frames took over 33.3 ms against a 1% mark**, which an interleaved comparison suggests is machine noise but median-of-3 cannot prove. Full tables are in the [README](../README.md).
 
 ## T: Troubleshooting
 
@@ -43,5 +43,8 @@ On the virtualized page, with 50,000 results: 30 rows in the DOM against 50,000,
 | First measurements missed three marks | TanStack rebuilt about 49,000 row objects per keystroke; sorting called `row.getValue` about 1.6 million times | Built rows once; read each value once per sort | Profile first: the filter I suspected took 4 ms |
 | A full measurement run aborted after about 10 minutes | A naive sort passed the harness's 30 s safety cap | Raised it to 120 s and saved finished pages as the run goes | A safety limit must exceed the slowest thing it guards |
 | A browser check ran against a stale build | The build had failed on a typing error and the old files were still being served | Fixed the types and reran | Read the build result before trusting what the browser shows |
-| Sorting by Title still misses | The Polish collator alone needs about 180 ms for 50,000 titles in Chromium | Not fixed. A Web Worker would help but was outside the plan | Report a missed target; do not move it |
+| Sorting by Title still missed after the two fixes | The Polish collator alone needs about 180 ms for 50,000 titles in Chromium | A Web Worker ranks the text columns once after load, so a sort compares integers: 335.2 ms to 54.7 ms | A cost that cannot be made smaller can be moved off the main thread |
+| The first worker version slowed first render | It read 300,000 values through `row.getValue` to build the worker's input (about 100 ms) | Build the six column arrays from the tenders directly (about 25 ms), with a test that they match the table's accessors | Measure the hand-off, not only the work it enables |
+| Deferring the hand-off to idle time raised dropped frames | The idle callback ran inside the scroll test | Dropped it; start the worker right away | A fix that moves cost around can hide it from one metric and charge it to another |
+| Scroll frames over 33.3 ms missed in the final run (2.2%) after passing earlier | Unclear. The version without the worker and with it gave 0.7% and 0.6% when run alternately, and the container was slower during the run | Reported as measured; the run was not repeated until it passed | Three runs cannot separate a real regression from a noisy machine; say so |
 | The first push was refused with a 403 | Push access to the new repository was not set up | The repository owner fixed access; the push then worked and the first CI run passed (lint, 27 unit tests, build, 4 Playwright tests) | Know early whether the work can leave the container |

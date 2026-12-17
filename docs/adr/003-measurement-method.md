@@ -71,6 +71,34 @@ Title is still over its mark, and noisy: its three runs were 352.8, 276.6 and 33
 
 The naive page shares the same row and sort code, so it improved too (worst search keystroke 11,531.5 ms to 4,801.5 ms; first render 10,088.7 ms to 9,653.7 ms), and it remains 10 to 29 seconds per sort. The "before" comparison for the README is therefore the first run (`results-before-fixes.json`), measured when both pages still used TanStack's own row and sort models, next to the final run.
 
+### After the worker (third run, same method and marks)
+
+Sorting by Title still missed after the two fixes, because the collator alone needs about 180 ms for 50,000 titles in Chromium. A Web Worker now ranks each text column once after load (`rankStrings`: collation runs once per distinct string), and `sortRows` compares the integer ranks when they are back. All 28 sort views came out identical to the original order. Raw runs: `measurements/results.json`. The previous round is kept as `measurements/results-after-fixes.json`.
+
+| Check | Mark | Virtualized | Verdict |
+|---|---|---|---|
+| Rows in the DOM | under 100 | 30 | Pass |
+| Search, worst of 5 keystrokes | under 200 ms | 101.2 ms | Pass |
+| Sort Title | under 300 ms | 54.7 ms | **Pass** (was a miss) |
+| Sort Buyer | under 300 ms | 48.6 ms | Pass |
+| Sort Value | under 300 ms | 55.7 ms | Pass |
+| Sort Deadline | under 300 ms | 50.3 ms | Pass |
+| Scroll, 95th percentile frame | at most 20 ms | 16.8 ms | Pass |
+| Scroll, frames over 33.3 ms | at most 1% | 2.2% | **Miss** |
+
+The scroll mark was met in the earlier rounds (0.3% and 0.5%) and is missed here: the three runs were 2.2, 1, 3.2%. To tell whether the worker causes it, the version without the worker and the version with it were run alternately, 6 runs each on the same container (`measurements/ab-main-vs-worker.json`):
+
+| Check (median of 6 interleaved runs) | Without the worker | With the worker |
+|---|---|---|
+| Sort Title | 278.0 ms | 55.7 ms |
+| Scroll, frames over 33.3 ms | 0.7% | 0.6% |
+| Worst search keystroke | 99.3 ms | 96.9 ms |
+| First render | 716.5 ms | 782.0 ms |
+
+On that comparison the worker does not change scrolling (0.7% against 0.6%), search or the other sorts. It does cost about 66 ms of first render. The container was also slower in the official run (the naive page's first render took 12.2 s against 9.7 s the round before), which fits the scroll swing being machine noise, but median-of-3 cannot show that, so the scroll mark is recorded as missed. The marks were not changed and the run was not repeated until it passed.
+
+Two designs were tried first and rejected on measurement: handing the worker its input through TanStack's `row.getValue` (300,000 calls) added about 100 ms to first render, and deferring the hand-off to browser idle time moved that cost into the scroll test and raised dropped frames. Building the six plain column arrays directly costs about 25 ms of main-thread time.
+
 ## Alternatives considered
 
 - Lighthouse or DevTools traces by hand: slower to repeat and hard to review in a diff. A script anyone can rerun is stronger evidence.

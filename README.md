@@ -17,35 +17,49 @@ Targets were fixed in [ADR-003](docs/adr/003-measurement-method.md) before any m
 | Check | Mark | Naive | Virtualized | Verdict |
 |---|---|---|---|---|
 | Rows in the DOM at 50,000 results | under 100 | 50,000 | 30 | Pass |
-| Search, worst of 5 keystrokes | under 200 ms | 4,801.5 ms | 97.1 ms | Pass |
-| Sort Title | under 300 ms | 15,597.2 ms | 335.2 ms | **Miss** |
-| Sort Buyer | under 300 ms | 26,641.6 ms | 263.4 ms | Pass |
-| Sort Value | under 300 ms | 17,002.3 ms | 45.5 ms | Pass |
-| Sort Deadline | under 300 ms | 10,289.1 ms | 82.0 ms | Pass |
-| Scroll, 95th percentile frame | at most 20 ms | 300.0 ms | 16.8 ms | Pass |
-| Scroll, frames over 33.3 ms | at most 1% | 100% | 0.5% | Pass |
+| Search, worst of 5 keystrokes | under 200 ms | 5,844.3 ms | 101.2 ms | Pass |
+| Sort Title | under 300 ms | 19,773.4 ms | 54.7 ms | Pass |
+| Sort Buyer | under 300 ms | 34,137.2 ms | 48.6 ms | Pass |
+| Sort Value | under 300 ms | 18,911.8 ms | 55.7 ms | Pass |
+| Sort Deadline | under 300 ms | 12,732.4 ms | 50.3 ms | Pass |
+| Scroll, 95th percentile frame | at most 20 ms | 416.6 ms | 16.8 ms | Pass |
+| Scroll, frames over 33.3 ms | at most 1% | 100% | 2.2% | **Miss** |
 
-Also recorded: DOM nodes 400,529 naive vs 979 virtualized; first render 9,653.7 ms vs 683.7 ms; median search keystroke 66.5 ms virtualized.
+Also recorded: DOM nodes 400,533 naive vs 983 virtualized; first render 12,163.9 ms vs 862.4 ms; median search keystroke 65.3 ms virtualized.
 
-**One target is missed.** Sorting by Title takes 335.2 ms against a 300 ms mark (its three runs were 352.8, 276.6, 335.2 ms). In Chromium the Polish collator alone needs about 180 ms to order 50,000 titles. Precomputing the order in a Web Worker would remove it; that is not built.
+**One target is missed in this run.** 2.2% of scroll frames took over 33.3 ms against a 1% mark (the three runs were 2.2, 1, 3.2%). The 95th-percentile frame is still 16.8 ms, so these are occasional single dropped frames. The same code is not clearly worse than the version before it: an interleaved comparison on the same machine (below) gave 0.7% without the worker and 0.6% with it. The container was also slower during this run (the naive page's first render took 12.2 s against 9.7 s in the run before), so I read the swing as machine noise, but three runs cannot prove that, and the mark is reported as missed. An earlier run of the same app gave 0.5%.
 
-### What the fixes changed
+### What changed along the way
 
-The first run missed three marks on the virtualized page. Profiling showed TanStack Table rebuilding a row object for each of about 49,000 matching rows on every filter change, and sorting calling `row.getValue` about 1.6 million times. The fixes were to build the rows once and to read each row's value once per sort. Sort order is unchanged: 28 sort views came out identical before and after. The first run is kept in [`measurements/results-before-fixes.json`](measurements/results-before-fixes.json).
+The first run missed three marks on the virtualized page. Profiling showed TanStack Table rebuilding a row object for each of about 49,000 matching rows on every filter change, and sorting calling `row.getValue` about 1.6 million times. Two fixes (build the rows once; read each row's value once per sort) cleared search and the Buyer sort. Sorting by Title then still took 335.2 ms, because the Polish collator alone needs about 180 ms to order 50,000 titles. A Web Worker now ranks the text columns once after load, so a sort compares integers. All 28 sort views (7 columns, both directions, with and without a filter) are identical to the original order. Raw runs: [`results-before-fixes.json`](measurements/results-before-fixes.json), [`results-after-fixes.json`](measurements/results-after-fixes.json), [`results.json`](measurements/results.json).
 
-| Check | Mark | First run | After the fixes | Verdict now |
-|---|---|---|---|---|
-| Search, worst keystroke | under 200 ms | 247.1 ms | 97.1 ms | Pass |
-| Sort Title | under 300 ms | 510.2 ms | 335.2 ms | **Miss** |
-| Sort Buyer | under 300 ms | 415.0 ms | 263.4 ms | Pass |
-| Sort Value | under 300 ms | 64.7 ms | 45.5 ms | Pass |
-| Sort Deadline | under 300 ms | 126.7 ms | 82.0 ms | Pass |
+| Check | First run | After the two fixes | With the worker |
+|---|---|---|---|
+| Search, worst keystroke | 247.1 ms | 97.1 ms | 101.2 ms |
+| Sort Title | 510.2 ms | 335.2 ms | 54.7 ms |
+| Sort Buyer | 415.0 ms | 263.4 ms | 48.6 ms |
+| Sort Value | 64.7 ms | 45.5 ms | 55.7 ms |
+| Sort Deadline | 126.7 ms | 82.0 ms | 50.3 ms |
+| Scroll, frames over 33.3 ms | 0.3% | 0.5% | 2.2% |
+| First render | 711.0 ms | 683.7 ms | 862.4 ms |
 
-The naive page shares the same row and sort code, so it got faster too, and it is still far off: every sort there takes 10 to 27 seconds.
+The three columns come from separate runs minutes or hours apart on a machine whose speed varies, so small differences between them (the scroll row, the first-render row) are not reliable. To compare the worker fairly I ran the version without it and the version with it alternately, 6 runs each ([`ab-main-vs-worker.json`](measurements/ab-main-vs-worker.json)):
+
+| Check (median of 6 interleaved runs) | Without the worker | With the worker |
+|---|---|---|
+| Sort Title | 278.0 ms | 55.7 ms |
+| Scroll, frames over 33.3 ms | 0.7% | 0.6% |
+| Worst search keystroke | 99.3 ms | 96.9 ms |
+| First render | 716.5 ms | 782.0 ms |
+
+The worker takes the Title sort from 278.0 ms to 55.7 ms and costs about 66 ms of first render (building and sending the column arrays). Without the worker, Title sorted in 278.0 ms in this comparison, just under its mark, which suggests the earlier 335.2 ms miss was a borderline case; with the worker it has a wide margin.
+
+The naive page shares the same row and sort code, so it got faster too, and it is still far off: every sort there takes 13 to 34 seconds.
 
 ## How it works
 
 - **Virtualization.** TanStack Table holds the rows; `@tanstack/react-virtual` puts only the rows near the viewport in the DOM, at a fixed 36 px height. See `src/table/VirtualTable.tsx`.
+- **Sorting off the main thread.** After load, a Web Worker (`src/table/rankWorker.ts`) turns each text column into integer ranks using the Polish collator, once. `sortRows` compares those integers when they are ready and the collator directly when they are not (a sort in the first moments after load), with the same order either way.
 - **Rows built once.** `src/table/useTenderRows.ts` gives the table all 50,000 tenders as one stable array. Filtering and sorting work on lists of its rows.
 - **Search** matches when every word is in the title or buyer, ignoring case and Polish capitals, using an index built once. The input updates at once and the table follows `useDeferredValue`.
 - **Charts.** The filtered rows are aggregated once per result set into about two dozen monthly points, so Recharts never sees 50,000 rows.
@@ -65,8 +79,9 @@ The naive page shares the same row and sort code, so it got faster too, and it i
 
 - 50,000 rows in one browser. Nothing here says what happens beyond that.
 - Numbers come from headless Chromium in a container with no GPU, not a laptop. The ratios are the evidence, not the absolute times.
-- Sorting by Title misses its target (above).
-- The JavaScript bundle is 737.7 kB (213.8 kB gzipped), nearly all Recharts, and not split.
+- A sort in the first moments after load, before the worker has ranked the columns, takes the slower collator path (about 280 ms for Title).
+- The worker adds about 66 ms to first render.
+- The JavaScript bundle is 739.1 kB (214.4 kB gzipped), nearly all Recharts, and not split.
 - Fixed row height; long titles are cut off with an ellipsis (hover shows the full title).
 - Routes use the URL hash (`/#/naive`), not paths.
 - The expected-count check in the search test mirrors the app's search rule, so it would not catch a shared misreading of that rule.
@@ -78,7 +93,7 @@ The naive page shares the same row and sort code, so it got faster too, and it i
 npm ci
 npm run dev            # development server
 npm run build && npx vite preview   # production build
-npm test               # 27 unit tests
+npm test               # 32 unit tests
 npm run lint
 npm run e2e            # 4 Playwright tests, against the production build
 npm run measure        # both pages, 3 runs each, about 16 minutes; writes measurements/results.json
